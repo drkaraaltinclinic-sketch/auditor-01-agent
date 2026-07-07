@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AUDITOR-01 · The Conscience</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#101014;--surface:#1a1a20;--border:#34343e;--dim:#44444f;--muted:#585864;
+  --soft:#90909e;--bright:#c0c0cc;--white:#e4e4ec;--hi:#f8f8fc;
+  --green:#27c97a;--red:#e05050;--amber:#e8a020;--blue:#4a90d9;--ivory:#e2e8f0;--purple:#a78bfa;
+}
+body{background:var(--bg);color:var(--white);font-family:'SF Mono','Fira Code','Courier New',monospace;font-size:11px;height:100vh;display:flex;flex-direction:column;overflow:hidden}
+.titlebar{background:#0a0a0d;border-bottom:1px solid var(--border);padding:9px 16px;display:flex;align-items:center;gap:10px;flex-shrink:0}
+.dots{display:flex;gap:6px}.dot{width:12px;height:12px;border-radius:50%}
+.agent-id{color:var(--soft);font-size:10px;letter-spacing:.1em;display:flex;align-items:center;gap:8px;flex:1;margin-left:6px}
+.badge{font-size:9px;padding:2px 8px;border-radius:3px;letter-spacing:.1em;font-weight:700}
+.b-live{background:rgba(39,201,122,.1);border:1px solid rgba(39,201,122,.25);color:var(--green)}
+.b-iv{background:rgba(226,232,240,.1);border:1px solid rgba(226,232,240,.25);color:var(--ivory)}
+.b-warn{background:rgba(232,160,32,.1);border:1px solid rgba(232,160,32,.25);color:var(--amber)}
+#uptime{margin-left:auto;color:var(--muted);font-size:9px}
+.layout{display:grid;grid-template-columns:300px 1fr 250px;flex:1;overflow:hidden;min-height:0}
+.col{display:flex;flex-direction:column;overflow:hidden}
+.col-mid{border-left:1px solid var(--border);border-right:1px solid var(--border)}
+.phdr{background:#0a0a0d;border-bottom:1px solid var(--border);padding:6px 10px;display:flex;align-items:center;gap:6px;color:var(--soft);font-size:9px;letter-spacing:.12em;flex-shrink:0}
+.phdr i{font-size:13px}
+.phdr-pill{margin-left:auto;font-size:8px;padding:1px 6px;border-radius:2px;background:rgba(226,232,240,.1);color:var(--ivory);border:1px solid rgba(226,232,240,.2)}
+.scroll{overflow-y:auto;flex:1}
+.scroll::-webkit-scrollbar{width:3px}
+.scroll::-webkit-scrollbar-thumb{background:var(--dim);border-radius:2px}
+.ag-row{display:flex;align-items:center;gap:8px;padding:7px 10px;border-bottom:1px solid #141418}
+.ag-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.ag-name{color:var(--hi);font-size:10px;font-weight:700;flex:1}
+.ag-sub{font-size:8px;color:var(--muted)}
+.report{padding:12px 16px;border-bottom:1px solid var(--border);flex-shrink:0;max-height:46%;overflow-y:auto}
+.rp-grade{font-size:34px;font-weight:800;line-height:1}
+.rp-sec{margin-top:10px}
+.rp-h{font-size:8px;color:var(--muted);letter-spacing:.12em;margin-bottom:4px}
+.rp-t{font-size:10px;color:var(--bright);line-height:1.6}
+.finding{display:flex;gap:7px;padding:4px 0;font-size:9px;align-items:flex-start}
+.sev{font-size:7px;padding:1px 5px;border-radius:2px;font-weight:800;flex-shrink:0;margin-top:1px}
+.sev-CRITICAL{background:rgba(224,80,80,.15);color:var(--red);border:1px solid rgba(224,80,80,.35)}
+.sev-WARN{background:rgba(232,160,32,.12);color:var(--amber);border:1px solid rgba(232,160,32,.3)}
+.sev-INFO{background:rgba(74,144,217,.12);color:var(--blue);border:1px solid rgba(74,144,217,.25)}
+.ev{display:flex;gap:7px;align-items:flex-start;padding:4px 10px;border-bottom:1px solid #101014;animation:slide .2s ease}
+@keyframes slide{from{opacity:0;transform:translateX(-5px)}to{opacity:1;transform:none}}
+.ev-ts{color:var(--muted);font-size:8px;flex-shrink:0;margin-top:1px;min-width:50px}
+.ev-tag{font-size:8px;padding:1px 5px;border-radius:2px;flex-shrink:0;font-weight:700;min-width:52px;text-align:center}
+.ev-body{color:var(--bright);font-size:9px;line-height:1.5;flex:1}
+.ev-body b{color:var(--hi)}
+.t-audit{background:rgba(226,232,240,.1);color:var(--ivory);border:1px solid rgba(226,232,240,.2)}
+.t-alert{background:rgba(224,80,80,.15);color:var(--red);border:1px solid rgba(224,80,80,.3)}
+.t-sys{background:rgba(88,88,100,.25);color:var(--soft);border:1px solid var(--dim)}
+.alert-card{margin:7px;border:1px solid rgba(232,160,32,.3);border-radius:6px;padding:8px 10px}
+.ac-type{font-size:9px;font-weight:800;color:var(--amber)}
+.ac-body{font-size:8px;color:var(--soft);margin-top:4px;line-height:1.6}
+.scan-btn{margin:10px;padding:9px;border:1px solid rgba(226,232,240,.35);background:rgba(226,232,240,.08);color:var(--ivory);border-radius:5px;font-family:inherit;font-size:10px;font-weight:700;letter-spacing:.08em;cursor:pointer;transition:all .15s}
+.scan-btn:hover{background:rgba(226,232,240,.16)}
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--border);flex-shrink:0}
+.stat-item{padding:7px 10px;border-right:1px solid var(--border);text-align:center}
+.stat-item:last-child{border-right:none}
+.stat-num{color:var(--hi);font-size:14px;font-weight:700}
+.stat-lbl{color:var(--muted);font-size:8px;margin-top:2px}
+.bottombar{background:#0a0a0d;border-top:1px solid var(--border);padding:6px 16px;display:flex;align-items:center;gap:10px;flex-shrink:0}
+.bb{font-size:9px;color:var(--muted);display:flex;align-items:center;gap:5px}
+.bb b{color:var(--soft)}.bb-sep{color:var(--dim)}
+.pulse{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--green);animation:pulse 1.5s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.empty{padding:20px;text-align:center;color:var(--muted);font-size:10px;line-height:1.8}
+</style>
+</head>
+<body>
+
+<div class="titlebar">
+  <div class="dots"><div class="dot" style="background:#ff5f57"></div><div class="dot" style="background:#febc2e"></div><div class="dot" style="background:#28c840"></div></div>
+  <div class="agent-id">
+    <span style="color:var(--soft)">agent://</span><span style="color:var(--ivory)">AUDITOR-01</span>
+    <span style="color:var(--dim)">—</span>
+    <span style="color:var(--muted)">The Network's Conscience · liveness · telemetry · Claude audits</span>
+    <span class="badge b-live" id="main-badge">CONNECTING</span>
+    <span class="badge b-iv">⚖ QUIS CUSTODIET</span>
+  </div>
+  <span id="uptime">UP: 00:00:00</span>
+</div>
+
+<div class="layout">
+  <div class="col">
+    <div class="phdr"><i class="ti ti-heart-rate-monitor"></i> AGENT LIVENESS <span class="phdr-pill" id="ag-count">0</span></div>
+    <div class="scroll" id="ag-list"><div class="empty"><span class="pulse" style="margin-right:6px"></span>Listening to the bus...<br>agents appear as their heartbeats arrive</div></div>
+  </div>
+
+  <div class="col col-mid">
+    <div class="report" id="report"><div style="color:var(--muted);font-size:10px;padding:6px 0">First audit runs after 1h of telemetry collection — or press AUDIT NOW</div></div>
+    <div class="phdr"><i class="ti ti-satellite"></i> CONSCIENCE BUS <span class="phdr-pill" id="ev-count">0 events</span></div>
+    <div class="scroll" id="event-stream"><div class="empty">Connecting...</div></div>
+    <div class="stats-row">
+      <div class="stat-item"><div class="stat-num" id="st-audits">0</div><div class="stat-lbl">audits</div></div>
+      <div class="stat-item"><div class="stat-num" id="st-findings">0</div><div class="stat-lbl">findings</div></div>
+      <div class="stat-item"><div class="stat-num" id="st-health">—</div><div class="stat-lbl">agents up</div></div>
+      <div class="stat-item"><div class="stat-num" id="st-brain" style="color:var(--red)">OFF</div><div class="stat-lbl">claude brain</div></div>
+    </div>
+  </div>
+
+  <div class="col">
+    <div class="phdr"><i class="ti ti-gavel"></i> FINDINGS & DOWN ALERTS</div>
+    <div class="scroll" id="alert-list"><div class="empty">Audit findings and AGENT_DOWN alerts appear here</div></div>
+    <button class="scan-btn" onclick="auditNow()"><i class="ti ti-scale"></i> AUDIT NOW</button>
+  </div>
+</div>
+
+<div class="bottombar">
+  <div class="bb"><span class="pulse" id="bb-pulse"></span> <b id="bb-status">CONNECTING</b></div>
+  <span class="bb-sep">|</span>
+  <div class="bb">GRADE <b id="bb-grade">—</b></div>
+  <span class="bb-sep">|</span>
+  <div class="bb">BRAIN <b id="bb-brain" style="color:var(--red)">—</b></div>
+  <span class="bb-sep">|</span>
+  <div class="bb">GECKO <b id="bb-gecko" style="color:var(--red)">OFFLINE</b></div>
+  <span class="bb-sep">|</span>
+  <div class="bb" style="margin-left:auto">AUDITOR-01 v1.0.0 · Railway</div>
+</div>
+
+<script>
+let ws=null, agents={}, evTotal=0, findTotal=0, uptimeSec=0;
+
+function ts(){return new Date().toLocaleTimeString('en-US',{hour12:false,hour:'2-digit',minute:'2-digit',second:'2-digit'})}
+function gradeColor(g){return g==='A'?'var(--green)':g==='B'?'var(--blue)':g==='C'?'var(--amber)':'var(--red)'}
+
+function pushEvent(type,tagClass,body){
+  const s=document.getElementById('event-stream');
+  if(s.children.length===1&&s.children[0].className==='empty')s.innerHTML='';
+  const d=document.createElement('div');d.className='ev';
+  d.innerHTML=`<span class="ev-ts">${ts()}</span><span class="ev-tag ${tagClass}">${type}</span><span class="ev-body">${body}</span>`;
+  s.insertBefore(d,s.firstChild);
+  if(s.children.length>70)s.removeChild(s.lastChild);
+  evTotal++;document.getElementById('ev-count').textContent=evTotal+' events';
+}
+
+function renderAgents(){
+  const el=document.getElementById('ag-list');
+  const list=Object.entries(agents).map(([id,a])=>({id,...a})).sort((a,b)=>a.id.localeCompare(b.id));
+  if(!list.length)return;
+  el.innerHTML='';
+  const now=Date.now();
+  list.forEach(a=>{
+    const mins=a.lastSeen?Math.round((now-a.lastSeen)/60000):null;
+    const row=document.createElement('div');row.className='ag-row';
+    row.innerHTML=`<div class="ag-dot" style="background:${a.down?'var(--red)':'var(--green)'}"></div>
+      <span class="ag-name">${a.id}</span>
+      <span class="ag-sub">${a.down?'DOWN':'live'}${mins!=null?' · '+mins+'m ago':''} · ${a.alertCount||0} alerts</span>`;
+    el.appendChild(row);
+  });
+  const up=list.filter(a=>!a.down).length;
+  document.getElementById('ag-count').textContent=list.length+' heard';
+  document.getElementById('st-health').textContent=up+'/'+list.length;
+  document.getElementById('st-health').style.color=up===list.length?'var(--green)':'var(--amber)';
+}
+
+function showReport(r){
+  document.getElementById('report').innerHTML=`
+    <div style="display:flex;align-items:center;gap:14px">
+      <div class="rp-grade" style="color:${gradeColor(r.grade)}">${r.grade}</div>
+      <div>
+        <div style="font-size:9px;color:var(--muted);letter-spacing:.1em">AUDIT #${r.audit} · ${new Date(r.at).toLocaleString()}</div>
+        <div class="rp-t" style="margin-top:3px">${r.healthSummary||''}</div>
+      </div>
+    </div>
+    <div class="rp-sec"><div class="rp-h">CROSS-AGENT COHERENCE</div><div class="rp-t">${r.coherence||'—'}</div></div>
+    ${(r.findings&&r.findings.length)?`<div class="rp-sec"><div class="rp-h">FINDINGS</div>${r.findings.map(f=>`
+      <div class="finding"><span class="sev sev-${f.severity}">${f.severity}</span><span><b style="color:var(--hi)">${f.agent}</b> — ${f.finding}${f.suggestion?' <i style="color:var(--muted)">→ '+f.suggestion+'</i>':''}</span></div>`).join('')}</div>`:''}
+    ${(r.tuning&&r.tuning.length)?`<div class="rp-sec"><div class="rp-h">TUNING SUGGESTIONS</div>${r.tuning.map(t=>`<div class="rp-t">• ${t}</div>`).join('')}</div>`:''}`;
+  const g=document.getElementById('bb-grade');g.textContent=r.grade;g.style.color=gradeColor(r.grade);
+}
+
+function addAlert(d){
+  const el=document.getElementById('alert-list');
+  if(el.children.length===1&&el.children[0].className==='empty')el.innerHTML='';
+  const c=document.createElement('div');c.className='alert-card';
+  c.innerHTML=`<div class="ac-type" style="color:${d.type==='AGENT_DOWN'||d.type==='AUDIT_CRITICAL'?'var(--red)':'var(--amber)'}">${d.type}</div>
+    <div class="ac-body"><b style="color:var(--hi)">${d.asset}</b> — ${d.message}<br><span style="color:var(--ivory)">${d.recommendation||''}</span></div>`;
+  el.insertBefore(c,el.firstChild);
+  if(el.children.length>25)el.removeChild(el.lastChild);
+}
+
+function auditNow(){if(ws?.readyState===1)ws.send(JSON.stringify({type:'AUDIT'}));}
+
+function handleEvent(ev){
+  const d=ev.data;
+  switch(ev.topic){
+    case 'audit.handshake':
+      setStatus('LIVE','var(--green)');
+      document.getElementById('bb-gecko').textContent=d.geckoConnected?'LIVE':'OFFLINE';
+      document.getElementById('bb-gecko').style.color=d.geckoConnected?'var(--green)':'var(--red)';
+      document.getElementById('bb-brain').textContent=d.scoringEnabled?(d.model||'ON'):'NO KEY';
+      document.getElementById('bb-brain').style.color=d.scoringEnabled?'var(--green)':'var(--red)';
+      document.getElementById('st-brain').textContent=d.scoringEnabled?'ON':'OFF';
+      document.getElementById('st-brain').style.color=d.scoringEnabled?'var(--green)':'var(--red)';
+      if(d.agents){agents=d.agents;renderAgents();}
+      if(d.audits&&d.audits.length)showReport(d.audits[0]);
+      if(d.stats){document.getElementById('st-audits').textContent=d.stats.audits||0;
+        findTotal=d.stats.findings||0;document.getElementById('st-findings').textContent=findTotal;}
+      pushEvent('SYS','t-sys','Connected to <b>AUDITOR-01</b> — quis custodiet ipsos custodes');
+      break;
+    case 'audit.report':
+      showReport(d);
+      document.getElementById('st-audits').textContent=d.audit;
+      pushEvent('AUDIT','t-audit',`Audit #${d.audit} — grade <b style="color:${gradeColor(d.grade)}">${d.grade}</b> · ${(d.findings||[]).length} findings`);
+      break;
+    case 'audit.alert':
+      findTotal++;document.getElementById('st-findings').textContent=findTotal;
+      addAlert(d);
+      if(d.type==='AGENT_DOWN'&&agents[d.asset]){agents[d.asset].down=true;renderAgents();}
+      pushEvent('ALERT','t-alert',`<b>${d.asset}</b> ${d.type} — ${d.message.slice(0,90)}`);
+      break;
+    case 'audit.agent.recovered':
+      if(agents[d.agent]){agents[d.agent].down=false;renderAgents();}
+      pushEvent('SYS','t-sys',`<b>${d.agent}</b> recovered — heartbeat resumed`);
+      break;
+    case 'audit.run.start':pushEvent('SYS','t-sys',`Audit #${d.audit} started (${d.model})`);break;
+    case 'audit.run.complete':pushEvent('SYS','t-sys',`Audit #${d.audit} complete — grade <b>${d.grade}</b>`);break;
+    case 'audit.error':pushEvent('ALERT','t-alert',`<b>ERROR:</b> ${d.message}`);break;
+    case 'audit.gecko.connected':
+      document.getElementById('bb-gecko').textContent='LIVE';document.getElementById('bb-gecko').style.color='var(--green)';break;
+  }
+}
+
+// Poll roster refresh every 30s to keep "Xm ago" fresh
+setInterval(()=>{renderAgents();},30000);
+
+function setStatus(txt,col){
+  const b=document.getElementById('main-badge');
+  b.textContent=txt;b.className='badge '+(txt==='LIVE'?'b-live':'b-warn');
+  document.getElementById('bb-status').textContent=txt;
+  document.getElementById('bb-pulse').style.background=col;
+}
+
+function connect(){
+  const proto=location.protocol==='https:'?'wss':'ws';
+  ws=new WebSocket(`${proto}://${location.host}/?agent=DASHBOARD`);
+  ws.onopen=()=>setStatus('LIVE','var(--green)');
+  ws.onmessage=e=>{try{handleEvent(JSON.parse(e.data));}catch(err){}};
+  ws.onclose=()=>{setStatus('RECONNECTING','var(--amber)');setTimeout(connect,4000);};
+  ws.onerror=()=>setStatus('ERROR','var(--red)');
+  setInterval(()=>{if(ws?.readyState===1)ws.send(JSON.stringify({type:'PING'}));},20000);
+}
+
+setInterval(()=>{
+  uptimeSec++;
+  const h=Math.floor(uptimeSec/3600).toString().padStart(2,'0');
+  const m=Math.floor((uptimeSec%3600)/60).toString().padStart(2,'0');
+  const s=(uptimeSec%60).toString().padStart(2,'0');
+  document.getElementById('uptime').textContent=`UP: ${h}:${m}:${s}`;
+},1000);
+
+connect();
+</script>
+</body>
+</html>
