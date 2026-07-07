@@ -40,13 +40,22 @@ function reportError(msg){ if(state.lastError===msg)return; state.lastError=msg;
 
 // ─── Passive listener on GECKO's bus ──────────────────────────────────────────
 function ingest(msg) {
-  const id = msg.agentId;
+  // GECKO rebroadcasts other agents' heartbeats as topic 'gecko.agent.status'
+  // with the REAL agent id nested in data — unwrap it so the roster splits correctly.
+  let id = msg.agentId;
+  let isStatus = msg.type === 'STATUS' || msg.topic === 'agent.status';
+  let nestedStats = null;
+  if (msg.topic === 'gecko.agent.status' && msg.data?.agentId) {
+    id = msg.data.agentId;
+    isStatus = true;
+    nestedStats = msg.data.stats || null;
+  }
   if (!id || id === 'AUDITOR-01') return;
   // STATUS heartbeats (forwarded by gecko) and any agent-tagged events count as life
   const a = state.agents[id] || { firstSeen: Date.now(), statusCount: 0, alertCount: 0, down: false };
   a.lastSeen = Date.now();
   state.eventCounts[id] = (state.eventCounts[id] || 0) + 1;
-  if (msg.type === 'STATUS' || msg.topic === 'agent.status') { a.statusCount++; a.stats = msg.stats || msg.data?.stats || a.stats; }
+  if (isStatus) { a.statusCount++; a.stats = nestedStats || msg.stats || msg.data?.stats || a.stats; }
   if (msg.type === 'ALERT' || /alert/i.test(msg.topic || '')) {
     a.alertCount++;
     state.alertLog.unshift({ t: new Date().toISOString(), agent: id, topic: msg.topic, data: JSON.stringify(msg.data || {}).slice(0, 220) });
